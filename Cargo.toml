@@ -52,7 +52,7 @@ fast_image_resize = { version = "6.2.0", features = ["image"] }
 mozjpeg-rs = "0.10.0"
 zenwebp = "0.5.0"
 oxipng = { version = "10.2.1", default-features = false, features = ["parallel", "zopfli"] }
-ravif = "0.13.0"
+ravif = { version = "0.13.0", default-features = false, features = ["threading"] }
 rgb = "0.8"
 jxl-oxide = "0.12.6"
 img-parts = "0.4.2"
@@ -83,5 +83,5 @@ faststone-editor = { path = "crates/core-editor" }
 [profile.release]
 opt-level = 3
 lto = "thin"
-codegen-units = 1
+codegen-units = 16
 strip = "symbols"
