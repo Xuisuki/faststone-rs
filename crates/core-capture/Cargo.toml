@@ -1,0 +1,16 @@
+[package]
+name = "faststone-capture"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+tracing.workspace = true
+image.workspace = true
+xcap.workspace = true
+arboard.workspace = true
+global-hotkey.workspace = true
+faststone-codecs.workspace = true

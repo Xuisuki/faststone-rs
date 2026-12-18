@@ -1,0 +1,19 @@
+[package]
+name = "faststone-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+image.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap.workspace = true
+indicatif.workspace = true
+faststone-codecs.workspace = true
+faststone-pipeline.workspace = true
+faststone-capture.workspace = true

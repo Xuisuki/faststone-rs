@@ -1,0 +1,20 @@
+[package]
+name = "faststone-codecs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+tracing.workspace = true
+image.workspace = true
+mozjpeg-rs.workspace = true
+zenwebp.workspace = true
+oxipng.workspace = true
+ravif.workspace = true
+rgb.workspace = true
+jxl-oxide.workspace = true
+img-parts.workspace = true
+kamadak-exif.workspace = true

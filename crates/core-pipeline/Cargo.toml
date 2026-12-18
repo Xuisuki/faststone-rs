@@ -1,0 +1,24 @@
+[package]
+name = "faststone-pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+blake3.workspace = true
+rayon.workspace = true
+crossbeam-channel.workspace = true
+jwalk.workspace = true
+redb.workspace = true
+image.workspace = true
+fast_image_resize.workspace = true
+ab_glyph.workspace = true
+imageproc.workspace = true
+faststone-codecs.workspace = true

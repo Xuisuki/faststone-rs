@@ -1,0 +1,150 @@
+name: Build & Release (Windows Installer + macOS App)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: faststone-rs-windows-x64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            artifact: faststone-rs-macos-arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            artifact: faststone-rs-macos-x64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Run full workspace unit, parity & UI usability tests
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: cargo test --workspace -- --nocapture
+
+      - name: Build release binaries (FSResizer, FSViewer, FSCapture, CLI)
+        run: cargo build --release --target ${{ matrix.target }} --bins
+
+      - name: Embed Windows .ico icons, version metadata & build Inno Setup Installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/fsresizer.exe" "dist/FSResizer.exe"
+          Copy-Item "target/${{ matrix.target }}/release/fsviewer.exe" "dist/FSViewer.exe"
+          Copy-Item "target/${{ matrix.target }}/release/fscapture.exe" "dist/FSCapture.exe"
+          Copy-Item "target/${{ matrix.target }}/release/faststone-cli.exe" "dist/faststone-cli.exe"
+
+          # Download rcedit to stamp each .exe with its own multi-size .ico + PE version info
+          Invoke-WebRequest -Uri "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe" -OutFile "rcedit.exe"
+          .\rcedit.exe dist\FSResizer.exe --set-icon assets\icons\fsresizer.ico --set-file-version 0.1.0 --set-product-version 0.1.0 --set-version-string "ProductName" "FastStone Photo Resizer RS" --set-version-string "FileDescription" "High-Throughput Pure-Rust Batch Image Compressor & Resizer"
+          .\rcedit.exe dist\FSViewer.exe --set-icon assets\icons\fsviewer.ico --set-file-version 0.1.0 --set-product-version 0.1.0 --set-version-string "ProductName" "FastStone Image Viewer RS" --set-version-string "FileDescription" "Fast 64-bit Pure-Rust Image Viewer & Gallery"
+          .\rcedit.exe dist\FSCapture.exe --set-icon assets\icons\fscapture.ico --set-file-version 0.1.0 --set-product-version 0.1.0 --set-version-string "ProductName" "FastStone Capture RS" --set-version-string "FileDescription" "Floating Screen Capture Widget & Draw Editor"
+          .\rcedit.exe dist\faststone-cli.exe --set-icon assets\icons\fsresizer.ico --set-file-version 0.1.0 --set-product-version 0.1.0 --set-version-string "ProductName" "FastStoneRS CLI"
+
+          # Create Portable ZIP
+          Compress-Archive -Path dist\* -DestinationPath "FastStoneRS-Portable-x64.zip" -Force
+
+          # Compile Windows Setup Installer via Inno Setup (preinstalled on windows-latest)
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc "installer\windows\FastStoneRS.iss"
+          Get-ChildItem dist-installer
+
+      - name: Package macOS .app bundles with .icns icons
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist-mac
+          make_app() {
+            local app_name="$1"
+            local bin_name="$2"
+            local bundle_id="$3"
+            local icns_name="$4"
+            local extra_plist="$5"
+            local app_dir="dist-mac/${app_name}.app"
+            mkdir -p "${app_dir}/Contents/MacOS" "${app_dir}/Contents/Resources"
+            cp "target/${{ matrix.target }}/release/fsresizer" "${app_dir}/Contents/MacOS/fsresizer"
+            cp "target/${{ matrix.target }}/release/fsviewer" "${app_dir}/Contents/MacOS/fsviewer"
+            cp "target/${{ matrix.target }}/release/fscapture" "${app_dir}/Contents/MacOS/fscapture"
+            cp "assets/icons/${icns_name}.icns" "${app_dir}/Contents/Resources/AppIcon.icns"
+            cat > "${app_dir}/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>${app_name}</string>
+            <key>CFBundleDisplayName</key><string>${app_name}</string>
+            <key>CFBundleIdentifier</key><string>${bundle_id}</string>
+            <key>CFBundleVersion</key><string>0.1.0</string>
+            <key>CFBundleShortVersionString</key><string>0.1.0</string>
+            <key>CFBundleExecutable</key><string>${bin_name}</string>
+            <key>CFBundleIconFile</key><string>AppIcon</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>NSHighResolutionCapable</key><true/>
+            <key>NSScreenCaptureUsageDescription</key>
+            <string>FastStoneRS needs Screen Recording access to capture screenshots.</string>
+            ${extra_plist}
+          </dict>
+          </plist>
+          EOF
+          }
+
+          VIEWER_DOCS='<key>CFBundleDocumentTypes</key><array><dict><key>CFBundleTypeName</key><string>Image</string><key>CFBundleTypeRole</key><string>Viewer</string><key>LSItemContentTypes</key><array><string>public.image</string><string>public.jpeg</string><string>public.png</string><string>org.webmproject.webp</string></array></dict></array>'
+
+          make_app "FastStone Photo Resizer RS" "fsresizer" "com.faststoners.resizer" "fsresizer" ""
+          make_app "FastStone Image Viewer RS" "fsviewer" "com.faststoners.viewer" "fsviewer" "${VIEWER_DOCS}"
+          make_app "FastStone Capture RS" "fscapture" "com.faststoners.capture" "fscapture" ""
+          cp "target/${{ matrix.target }}/release/faststone-cli" dist-mac/faststone-cli
+          tar -czf "${{ matrix.artifact }}.tar.gz" -C dist-mac .
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            FastStoneRS-Portable-x64.zip
+            dist-installer/*.exe
+            ${{ matrix.artifact }}.tar.gz
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true

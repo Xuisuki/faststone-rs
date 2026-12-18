@@ -1,0 +1,9 @@
+/target
+/dist
+/dist-installer
+/dist-mac
+*.redb
+.DS_Store
+rcedit.exe
+*.zip
+*.tar.gz
