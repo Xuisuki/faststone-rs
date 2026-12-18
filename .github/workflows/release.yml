@@ -78,7 +78,8 @@ jobs:
             $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           }
           & $iscc "installer\windows\FastStoneRS.iss"
-          Get-ChildItem dist-installer
+          Copy-Item "dist-installer\*.exe" "."
+          Get-ChildItem FastStoneRS-Setup-*.exe, FastStoneRS-Portable-*.zip
 
       - name: Package macOS .app bundles with .icns icons
         if: runner.os == 'macOS'
@@ -132,7 +133,7 @@ jobs:
           name: ${{ matrix.artifact }}
           path: |
             FastStoneRS-Portable-x64.zip
-            dist-installer/*.exe
+            FastStoneRS-Setup-*.exe
             ${{ matrix.artifact }}.tar.gz
 
   release:
