@@ -3,7 +3,7 @@
 ; Supports Russian + English wizard, Desktop/Start Menu icons, Default Image Viewer (HKCU), and optional FSCapture autostart.
 
 #define MyAppName "FastStoneRS"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.1.1"
 #define MyAppPublisher "FastStoneRS Open Source"
 #define MyAppURL "https://github.com/Xuisuki/faststone-rs"
 
@@ -28,6 +28,9 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
+CloseApplications=yes
+CloseApplicationsFilter=FSResizer.exe,FSViewer.exe,FSCapture.exe
+RestartApplications=yes
 UninstallDisplayIcon={app}\FSResizer.exe
 
 [Languages]

@@ -63,10 +63,10 @@ jobs:
 
           # Download rcedit to stamp each .exe with its own multi-size .ico + PE version info
           Invoke-WebRequest -Uri "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe" -OutFile "rcedit.exe"
-          .\rcedit.exe dist\FSResizer.exe --set-icon assets\icons\fsresizer.ico --set-file-version 0.1.0 --set-product-version 0.1.0 --set-version-string "ProductName" "FastStone Photo Resizer RS" --set-version-string "FileDescription" "High-Throughput Pure-Rust Batch Image Compressor & Resizer"
-          .\rcedit.exe dist\FSViewer.exe --set-icon assets\icons\fsviewer.ico --set-file-version 0.1.0 --set-product-version 0.1.0 --set-version-string "ProductName" "FastStone Image Viewer RS" --set-version-string "FileDescription" "Fast 64-bit Pure-Rust Image Viewer & Gallery"
-          .\rcedit.exe dist\FSCapture.exe --set-icon assets\icons\fscapture.ico --set-file-version 0.1.0 --set-product-version 0.1.0 --set-version-string "ProductName" "FastStone Capture RS" --set-version-string "FileDescription" "Floating Screen Capture Widget & Draw Editor"
-          .\rcedit.exe dist\faststone-cli.exe --set-icon assets\icons\fsresizer.ico --set-file-version 0.1.0 --set-product-version 0.1.0 --set-version-string "ProductName" "FastStoneRS CLI"
+          .\rcedit.exe dist\FSResizer.exe --set-icon assets\icons\fsresizer.ico --set-file-version 0.1.1 --set-product-version 0.1.1 --set-version-string "ProductName" "FastStone Photo Resizer RS" --set-version-string "FileDescription" "High-Throughput Pure-Rust Batch Image Compressor & Resizer"
+          .\rcedit.exe dist\FSViewer.exe --set-icon assets\icons\fsviewer.ico --set-file-version 0.1.1 --set-product-version 0.1.1 --set-version-string "ProductName" "FastStone Image Viewer RS" --set-version-string "FileDescription" "Fast 64-bit Pure-Rust Image Viewer & Gallery"
+          .\rcedit.exe dist\FSCapture.exe --set-icon assets\icons\fscapture.ico --set-file-version 0.1.1 --set-product-version 0.1.1 --set-version-string "ProductName" "FastStone Capture RS" --set-version-string "FileDescription" "Floating Screen Capture Widget & Draw Editor"
+          .\rcedit.exe dist\faststone-cli.exe --set-icon assets\icons\fsresizer.ico --set-file-version 0.1.1 --set-product-version 0.1.1 --set-version-string "ProductName" "FastStoneRS CLI"
 
           # Create Portable ZIP
           Compress-Archive -Path dist\* -DestinationPath "FastStoneRS-Portable-x64.zip" -Force
@@ -105,8 +105,8 @@ jobs:
             <key>CFBundleName</key><string>${app_name}</string>
             <key>CFBundleDisplayName</key><string>${app_name}</string>
             <key>CFBundleIdentifier</key><string>${bundle_id}</string>
-            <key>CFBundleVersion</key><string>0.1.0</string>
-            <key>CFBundleShortVersionString</key><string>0.1.0</string>
+            <key>CFBundleVersion</key><string>0.1.1</string>
+            <key>CFBundleShortVersionString</key><string>0.1.1</string>
             <key>CFBundleExecutable</key><string>${bin_name}</string>
             <key>CFBundleIconFile</key><string>AppIcon</string>
             <key>CFBundlePackageType</key><string>APPL</string>

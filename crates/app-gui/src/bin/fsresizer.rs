@@ -1,3 +1,5 @@
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+
 use std::path::PathBuf;
 
 use egui::MenuBar;
@@ -5,11 +7,13 @@ use faststone_ui::batch_ui::BatchState;
 use faststone_ui::i18n::{t, Lang};
 use faststone_ui::os_integration::spawn_sibling;
 use faststone_ui::theme::{apply_skin, install_system_fonts, Skin};
+use faststone_ui::updater::AutoUpdater;
 
 struct ResizerApp {
     skin: Skin,
     lang: Lang,
     batch: BatchState,
+    updater: AutoUpdater,
 }
 
 impl ResizerApp {
@@ -23,10 +27,14 @@ impl ResizerApp {
             batch.add_paths(initial_paths);
         }
 
+        let mut updater = AutoUpdater::default();
+        updater.check_now(true);
+
         Self {
             skin,
             lang: Lang::Ru,
             batch,
+            updater,
         }
     }
 }
@@ -34,6 +42,7 @@ impl ResizerApp {
 impl eframe::App for ResizerApp {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.batch.poll_background(ctx);
+        self.updater.poll(ctx);
         let dropped: Vec<PathBuf> = ctx.input(|i| {
             i.raw
                 .dropped_files
@@ -93,6 +102,12 @@ impl eframe::App for ResizerApp {
                             }
                         }
                     });
+                    ui.menu_button(t(self.lang, "Справка", "Help"), |ui| {
+                        if ui.button(t(self.lang, "Проверить обновления...", "Check for Updates...")).clicked() {
+                            self.updater.check_now(false);
+                            ui.close();
+                        }
+                    });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui.small_button(self.lang.code()).clicked() {
                             self.lang = self.lang.toggle();
@@ -102,6 +117,7 @@ impl eframe::App for ResizerApp {
             });
 
         self.batch.ui(ui, self.skin, self.lang);
+        self.updater.ui_modal(&ctx, self.skin, self.lang);
     }
 }
 

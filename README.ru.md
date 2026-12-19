@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.0/FastStoneRS-Setup-x64-0.1.0.exe"><img src="assets/readme/download-windows.svg" width="248" alt="Скачать FastStoneRS 0.1.0 для Windows (EXE)"></a>
+  <a href="https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.1/FastStoneRS-Setup-x64-0.1.1.exe"><img src="assets/readme/download-windows.svg" width="248" alt="Скачать FastStoneRS 0.1.1 для Windows (EXE)"></a>
   &nbsp;
-  <a href="https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.0/faststone-rs-macos-arm64.tar.gz"><img src="assets/readme/download-macos.svg" width="248" alt="Скачать FastStoneRS 0.1.0 для macOS"></a><br>
-  <sub>v0.1.0 · Windows 10/11 x64 и macOS (Apple Silicon и Intel)</sub>
+  <a href="https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.1/faststone-rs-macos-arm64.tar.gz"><img src="assets/readme/download-macos.svg" width="248" alt="Скачать FastStoneRS 0.1.1 для macOS"></a><br>
+  <sub>v0.1.1 · Windows 10/11 x64 и macOS (Apple Silicon и Intel)</sub>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="https://github.com/Xuisuki/faststone-rs/releases">Релизы</a> · <a href="https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.0/FastStoneRS-Portable-x64.zip">Portable ZIP</a> · <a href="https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.0/SHA256SUMS">SHA-256</a>
+  <a href="README.md">English</a> · <a href="https://github.com/Xuisuki/faststone-rs/releases">Релизы</a> · <a href="https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.1/FastStoneRS-Portable-x64.zip">Portable ZIP</a> · <a href="https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.1/SHA256SUMS">SHA-256</a>
 </p>
 
 ## Установка
@@ -26,13 +26,13 @@
 
 ### Windows (x64)
 
-Запустите [установщик Windows](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.0/FastStoneRS-Setup-x64-0.1.0.exe) (мастер на русском и английском). При установке можно выбрать нужные компоненты, создать ярлыки на рабочем столе, зарегистрировать **FSViewer** как просмотрщик изображений по умолчанию (в ветке `HKCU`, права администратора не требуются) и включить автозапуск виджета **FSCapture**.
+Запустите [установщик Windows](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.1/FastStoneRS-Setup-x64-0.1.1.exe) (мастер на русском и английском). При установке можно выбрать нужные компоненты, создать ярлыки на рабочем столе, зарегистрировать **FSViewer** как просмотрщик изображений по умолчанию (в ветке `HKCU`, права администратора не требуются) и включить автозапуск виджета **FSCapture**.
 
-Нужна портативная версия? Распакуйте [Portable ZIP](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.0/FastStoneRS-Portable-x64.zip) в любую папку и запускайте `FSResizer.exe`, `FSViewer.exe` или `FSCapture.exe` напрямую.
+Нужна портативная версия? Распакуйте [Portable ZIP](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.1/FastStoneRS-Portable-x64.zip) в любую папку и запускайте `FSResizer.exe`, `FSViewer.exe` или `FSCapture.exe` напрямую.
 
 ### macOS (Apple Silicon и Intel)
 
-Скачайте [faststone-rs-macos-arm64.tar.gz](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.0/faststone-rs-macos-arm64.tar.gz) (Apple Silicon M1–M4) или [faststone-rs-macos-x64.tar.gz](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.0/faststone-rs-macos-x64.tar.gz) (Intel), распакуйте архив и перетащите `.app`-приложения в `/Applications`.
+Скачайте [faststone-rs-macos-arm64.tar.gz](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.1/faststone-rs-macos-arm64.tar.gz) (Apple Silicon M1–M4) или [faststone-rs-macos-x64.tar.gz](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.1/faststone-rs-macos-x64.tar.gz) (Intel), распакуйте архив и перетащите `.app`-приложения в `/Applications`.
 
 > [!IMPORTANT]
 > Релизные сборки не подписаны коммерческим сертификатом (нет Windows Authenticode и Apple Developer ID нотаризации). Windows SmartScreen или macOS Gatekeeper могут показать предупреждение при первом запуске. Перед открытием сверьте контрольную сумму или соберите проект из исходников ниже.
@@ -43,7 +43,7 @@
 В **Windows (PowerShell)**:
 
 ```powershell
-Get-FileHash FastStoneRS-Setup-x64-0.1.0.exe -Algorithm SHA256
+Get-FileHash FastStoneRS-Setup-x64-0.1.1.exe -Algorithm SHA256
 ```
 
 В **macOS (Терминал)**:
@@ -52,7 +52,7 @@ Get-FileHash FastStoneRS-Setup-x64-0.1.0.exe -Algorithm SHA256
 shasum -a 256 faststone-rs-macos-arm64.tar.gz
 ```
 
-Сравните хэш со значением в файле [SHA256SUMS](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.0/SHA256SUMS) того же релиза. Если суммы не совпадают — удалите файл.
+Сравните хэш со значением в файле [SHA256SUMS](https://github.com/Xuisuki/faststone-rs/releases/download/v0.1.1/SHA256SUMS) того же релиза. Если суммы не совпадают — удалите файл.
 
 </details>
 

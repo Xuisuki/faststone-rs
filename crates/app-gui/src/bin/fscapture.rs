@@ -1,3 +1,5 @@
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -12,6 +14,7 @@ use faststone_ui::i18n::{t, Lang};
 use faststone_ui::icons::{toolbar_icon_btn, IconKind};
 use faststone_ui::os_integration::{open_screen_recording_settings, spawn_sibling};
 use faststone_ui::theme::{apply_skin, install_system_fonts, palette, Skin};
+use faststone_ui::updater::AutoUpdater;
 use image::{DynamicImage, RgbaImage};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,6 +75,7 @@ struct CaptureWidgetApp {
     // Permission / error notice viewport
     error_popup: Option<String>,
     hotkeys: Option<HotkeyBridge>,
+    updater: AutoUpdater,
 }
 
 impl CaptureWidgetApp {
@@ -81,6 +85,8 @@ impl CaptureWidgetApp {
         apply_skin(&cc.egui_ctx, skin);
 
         let hotkeys = HotkeyBridge::register_defaults().ok();
+        let mut updater = AutoUpdater::default();
+        updater.check_now(true);
         Self {
             skin,
             lang: Lang::Ru,
@@ -92,6 +98,7 @@ impl CaptureWidgetApp {
             editor: CaptureEditorState::default(),
             error_popup: None,
             hotkeys,
+            updater,
         }
     }
 
@@ -549,10 +556,34 @@ impl CaptureWidgetApp {
             });
         });
     }
+    fn render_update_viewport(&mut self, ctx: &egui::Context) {
+        if self.updater.should_exit_for_install {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+        if !self.updater.show_dialog {
+            return;
+        }
+        let vp_id = egui::ViewportId::from_hash_of("fscapture_update_popup");
+        let builder = egui::ViewportBuilder::default()
+            .with_title(t(self.lang, "Обновление FastStoneRS", "FastStoneRS Update"))
+            .with_inner_size([460.0, 260.0])
+            .with_always_on_top();
+
+        ctx.show_viewport_immediate(vp_id, builder, |ui, _class| {
+            if ui.input(|i| i.viewport().close_requested()) {
+                self.updater.show_dialog = false;
+            }
+            egui::CentralPanel::default().show(ui, |ui| {
+                self.updater.ui_modal(ui.ctx(), self.skin, self.lang);
+            });
+        });
+    }
 }
 
 impl eframe::App for CaptureWidgetApp {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.updater.poll(ctx);
         if let Some(ref hk) = self.hotkeys {
             for action in hk.poll_actions() {
                 match action {
@@ -583,10 +614,11 @@ impl eframe::App for CaptureWidgetApp {
         let ctx = ui.ctx().clone();
         let p = palette(self.skin);
 
-        // Secondary viewports (Live Crosshair Overlay, Pop-Up Editor, Error Dialog)
+        // Secondary viewports (Live Crosshair Overlay, Pop-Up Editor, Error Dialog, Updater)
         self.render_region_overlay_viewport(&ctx);
         self.render_editor_viewport(&ctx);
         self.render_error_viewport(&ctx);
+        self.render_update_viewport(&ctx);
 
         // Primary Window = Compact Borderless Floating FastStone Capture Widget Strip!
         egui::CentralPanel::default()
@@ -740,6 +772,16 @@ impl eframe::App for CaptureWidgetApp {
                                 );
                             }
                         });
+
+                    if self.updater.available.is_some() {
+                        if ui
+                            .small_button(RichText::new("↑").strong().color(p.accent))
+                            .on_hover_text(t(self.lang, "Доступно обновление FastStoneRS", "Update available"))
+                            .clicked()
+                        {
+                            self.updater.show_dialog = true;
+                        }
+                    }
 
                     if ui.small_button(self.lang.code()).clicked() {
                         self.lang = self.lang.toggle();

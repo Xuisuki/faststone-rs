@@ -1,3 +1,5 @@
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+
 use std::path::PathBuf;
 
 use egui::MenuBar;
@@ -5,6 +7,7 @@ use faststone_ui::capture_ui::CaptureEditorState;
 use faststone_ui::i18n::{t, Lang};
 use faststone_ui::os_integration::{register_windows_default_viewer, spawn_sibling};
 use faststone_ui::theme::{apply_skin, install_system_fonts, Skin};
+use faststone_ui::updater::AutoUpdater;
 use faststone_ui::viewer_ui::{ViewerAction, ViewerMode, ViewerState};
 
 struct ViewerApp {
@@ -15,6 +18,7 @@ struct ViewerApp {
     show_draw_board: bool,
     draw_editor: CaptureEditorState,
     notice_msg: Option<String>,
+    updater: AutoUpdater,
 }
 
 impl ViewerApp {
@@ -32,6 +36,9 @@ impl ViewerApp {
             }
         }
 
+        let mut updater = AutoUpdater::default();
+        updater.check_now(true);
+
         Self {
             skin,
             lang: Lang::Ru,
@@ -39,6 +46,7 @@ impl ViewerApp {
             show_draw_board: false,
             draw_editor: CaptureEditorState::default(),
             notice_msg: None,
+            updater,
         }
     }
 }
@@ -46,6 +54,7 @@ impl ViewerApp {
 impl eframe::App for ViewerApp {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.viewer.poll_background(ctx);
+        self.updater.poll(ctx);
         if self.show_draw_board {
             self.draw_editor.poll_timers(ctx);
         }
@@ -143,6 +152,10 @@ impl eframe::App for ViewerApp {
                                 }
                                 ui.close();
                             }
+                            if ui.button(t(self.lang, "Проверить обновления...", "Check for Updates...")).clicked() {
+                                self.updater.check_now(false);
+                                ui.close();
+                            }
                             ui.separator();
                             for s in [Skin::ClassicLight, Skin::SilverBlue, Skin::Dark] {
                                 let lbl = match self.lang {
@@ -209,6 +222,8 @@ impl eframe::App for ViewerApp {
                 self.notice_msg = None;
             }
         }
+
+        self.updater.ui_modal(&ctx, self.skin, self.lang);
     }
 }
 

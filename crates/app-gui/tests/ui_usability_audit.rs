@@ -168,3 +168,66 @@ fn editor_and_stitcher_handle_degenerate_edge_cases_safely() {
     assert!(stitch_vertical_frames(&[a, b], &StitchOptions::default()).is_err());
     assert!(stitch_vertical_frames(&[], &StitchOptions::default()).is_err());
 }
+
+#[test]
+fn auto_updater_semver_sha256_and_asset_selection() {
+    use faststone_ui::updater::{
+        is_newer_version, parse_semver, parse_sha256sums, select_platform_asset, GhAsset,
+    };
+
+    assert_eq!(parse_semver("v0.1.1"), Some((0, 1, 1)));
+    assert_eq!(parse_semver("1.2.3-beta.1"), Some((1, 2, 3)));
+    assert!(is_newer_version("v0.1.2", "0.1.1"));
+    assert!(is_newer_version("v1.0.0", "0.9.9"));
+    assert!(!is_newer_version("v0.1.1", "0.1.1"));
+    assert!(!is_newer_version("v0.1.0", "0.1.1"));
+
+    let sums = parse_sha256sums(
+        "240cf2ace58a49395244173764eb2c3bc324fce18c186faf6bea051a2960644b  FastStoneRS-Setup-x64-0.1.1.exe\n\
+         3752f38089a4da458c9e323fcab282bf2b5e444ac1a767e3ec79e9bdb40ec6a5 *faststone-rs-macos-arm64.tar.gz\n",
+    );
+    assert_eq!(
+        sums.get("FastStoneRS-Setup-x64-0.1.1.exe").map(String::as_str),
+        Some("240cf2ace58a49395244173764eb2c3bc324fce18c186faf6bea051a2960644b")
+    );
+    assert_eq!(
+        sums.get("faststone-rs-macos-arm64.tar.gz").map(String::as_str),
+        Some("3752f38089a4da458c9e323fcab282bf2b5e444ac1a767e3ec79e9bdb40ec6a5")
+    );
+
+    let assets = vec![
+        GhAsset {
+            name: "FastStoneRS-Setup-x64-0.1.1.exe".into(),
+            browser_download_url: "https://example.invalid/setup.exe".into(),
+            size: 16_000_000,
+        },
+        GhAsset {
+            name: "FastStoneRS-Portable-x64.zip".into(),
+            browser_download_url: "https://example.invalid/portable.zip".into(),
+            size: 40_000_000,
+        },
+        GhAsset {
+            name: "faststone-rs-macos-arm64.tar.gz".into(),
+            browser_download_url: "https://example.invalid/arm64.tar.gz".into(),
+            size: 95_000_000,
+        },
+        GhAsset {
+            name: "faststone-rs-macos-x64.tar.gz".into(),
+            browser_download_url: "https://example.invalid/x64.tar.gz".into(),
+            size: 100_000_000,
+        },
+    ];
+
+    assert_eq!(
+        select_platform_asset(&assets, "windows", "x86_64").unwrap().name,
+        "FastStoneRS-Setup-x64-0.1.1.exe"
+    );
+    assert_eq!(
+        select_platform_asset(&assets, "macos", "aarch64").unwrap().name,
+        "faststone-rs-macos-arm64.tar.gz"
+    );
+    assert_eq!(
+        select_platform_asset(&assets, "macos", "x86_64").unwrap().name,
+        "faststone-rs-macos-x64.tar.gz"
+    );
+}
